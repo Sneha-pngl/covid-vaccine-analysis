@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>COVID-19 Vaccination Analysis and Prediction System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero__content">
+        <p class="eyebrow">Data Science Mini Project</p>
+        <h1>COVID-19 Vaccination Analysis and Prediction System</h1>
+        <p class="hero__text">
+          Explore vaccination analytics across India, inspect descriptive statistics,
+          compare tuned machine learning models, and predict total vaccinations from a simple form.
+        </p>
+      </div>
+      <div class="hero__meta">
+        <div class="meta-card">
+          <span>Best Model</span>
+          <strong>{{ comparison_records[0].model_name if comparison_records else 'N/A' }}</strong>
+        </div>
+        <div class="meta-card">
+          <span>Date Range</span>
+          <strong>{{ stats.dataset_overview.start_date }} to {{ stats.dataset_overview.end_date }}</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="card-grid">
+        <article class="stat-card">
+          <span>Total Rows</span>
+          <strong>{{ stats.dataset_overview.rows }}</strong>
+        </article>
+        <article class="stat-card">
+          <span>Total Columns</span>
+          <strong>{{ stats.dataset_overview.columns }}</strong>
+        </article>
+        <article class="stat-card">
+          <span>States / UTs</span>
+          <strong>{{ stats.dataset_overview.states }}</strong>
+        </article>
+        <article class="stat-card">
+          <span>Male Vaccinated</span>
+          <strong>{{ analytics.male_vaccinated }}</strong>
+        </article>
+        <article class="stat-card">
+          <span>Female Vaccinated</span>
+          <strong>{{ analytics.female_vaccinated }}</strong>
+        </article>
+      </section>
+
+      <section class="two-column">
+        <article class="panel">
+          <div class="panel__header">
+            <h2>Prediction Form</h2>
+            <p>Submit vaccination indicators and get the predicted total vaccinations.</p>
+          </div>
+          <form id="prediction-form" class="prediction-form">
+            <label>
+              State
+              <input type="text" name="state" value="{{ sample_payload.state }}" list="state-options" />
+            </label>
+            <label>
+              Updated On
+              <input type="date" name="updated_on" value="{{ sample_payload.updated_on }}" />
+            </label>
+            <label>
+              Sessions
+              <input type="number" step="any" name="sessions" value="{{ sample_payload.sessions }}" />
+            </label>
+            <label>
+              Sites
+              <input type="number" step="any" name="sites" value="{{ sample_payload.sites }}" />
+            </label>
+            <label>
+              First Dose Administered
+              <input type="number" step="any" name="first_dose_administered" value="{{ sample_payload.first_dose_administered }}" />
+            </label>
+            <label>
+              Second Dose Administered
+              <input type="number" step="any" name="second_dose_administered" value="{{ sample_payload.second_dose_administered }}" />
+            </label>
+            <label>
+              Total Doses Administered
+              <input type="number" step="any" name="total_doses_administered" value="{{ sample_payload.total_doses_administered }}" />
+            </label>
+            <label>
+              Covaxin Doses
+              <input type="number" step="any" name="covaxin_doses_administered" value="{{ sample_payload.covaxin_doses_administered }}" />
+            </label>
+            <label>
+              Covishield Doses
+              <input type="number" step="any" name="covishield_doses_administered" value="{{ sample_payload.covishield_doses_administered }}" />
+            </label>
+            <label>
+              Sputnik V Doses
+              <input type="number" step="any" name="sputnik_v_doses_administered" value="{{ sample_payload.sputnik_v_doses_administered }}" />
+            </label>
+            <label>
+              18-44 Years Doses
+              <input type="number" step="any" name="18_44_years_doses_administered" value="{{ sample_payload['18_44_years_doses_administered'] }}" />
+            </label>
+            <label>
+              45-60 Years Doses
+              <input type="number" step="any" name="45_60_years_doses_administered" value="{{ sample_payload['45_60_years_doses_administered'] }}" />
+            </label>
+            <label>
+              60+ Years Doses
+              <input type="number" step="any" name="60_years_doses_administered" value="{{ sample_payload['60_years_doses_administered'] }}" />
+            </label>
+            <label>
+              Total Vaccination
+              <input type="number" step="any" name="total_vaccination" value="{{ sample_payload.total_vaccination }}" />
+            </label>
+            <label>
+              Vaccination Ratio
+              <input type="number" step="any" name="vaccination_ratio" value="{{ sample_payload.vaccination_ratio }}" />
+            </label>
+            <button type="submit">Predict Total Vaccinations</button>
+          </form>
+
+          <datalist id="state-options">
+            {% for state in analytics.available_states %}
+            <option value="{{ state }}"></option>
+            {% endfor %}
+          </datalist>
+        </article>
+
+        <article class="panel result-panel">
+          <div class="panel__header">
+            <h2>Prediction Result</h2>
+            <p>The tuned best model is used for every prediction request.</p>
+          </div>
+          <div id="prediction-result" class="result-box">
+            <p>Submit the form to see the predicted total vaccinations.</p>
+          </div>
+
+          <div class="panel__header compact">
+            <h3>Preprocessing Snapshot</h3>
+          </div>
+          <ul class="summary-list">
+            <li>Rows before cleaning: {{ stats.preprocessing_summary.rows_before }}</li>
+            <li>Rows after cleaning: {{ stats.preprocessing_summary.rows_after }}</li>
+            <li>Duplicates removed: {{ stats.preprocessing_summary.duplicates_removed }}</li>
+            <li>Invalid dates removed: {{ stats.preprocessing_summary.invalid_dates_removed }}</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel__header">
+          <h2>Model Comparison</h2>
+          <p>All models are evaluated on the same test split using RMSE, MAE, and R2 Score.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>RMSE</th>
+                <th>MAE</th>
+                <th>R2 Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in comparison_records %}
+              <tr>
+                <td>{{ row.model_name }}</td>
+                <td>{{ row.rmse }}</td>
+                <td>{{ row.mae }}</td>
+                <td>{{ row.r2_score }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel__header">
+          <h2>Mandatory Analytics Tables</h2>
+          <p>State-wise first dose and second dose coverage based on the latest available state entries.</p>
+        </div>
+        <div class="tables-two-up">
+          <div class="table-wrap">
+            <h3>First Dose State-wise</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>State</th>
+                  <th>Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in analytics.first_dose_statewise[:10] %}
+                <tr>
+                  <td>{{ row.state }}</td>
+                  <td>{{ row.value }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <h3>Second Dose State-wise</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>State</th>
+                  <th>Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in analytics.second_dose_statewise[:10] %}
+                <tr>
+                  <td>{{ row.state }}</td>
+                  <td>{{ row.value }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel__header">
+          <h2>Generated Visualizations</h2>
+          <p>These plots are saved to the project during the training pipeline and shown in the UI.</p>
+        </div>
+        <div class="plot-grid">
+          <figure class="plot-card">
+            <img src="{{ url_for('static', filename=plots.first_dose_statewise) }}" alt="First dose statewise chart" />
+            <figcaption>State-wise First Dose Vaccination</figcaption>
+          </figure>
+          <figure class="plot-card">
+            <img src="{{ url_for('static', filename=plots.second_dose_statewise) }}" alt="Second dose statewise chart" />
+            <figcaption>State-wise Second Dose Vaccination</figcaption>
+          </figure>
+          <figure class="plot-card">
+            <img src="{{ url_for('static', filename=plots.gender_pie) }}" alt="Male female vaccination pie chart" />
+            <figcaption>Male vs Female Vaccination</figcaption>
+          </figure>
+          <figure class="plot-card">
+            <img src="{{ url_for('static', filename=plots.vaccination_trend) }}" alt="Vaccination trend time series" />
+            <figcaption>Vaccination Trend Over Time</figcaption>
+          </figure>
+          <figure class="plot-card">
+            <img src="{{ url_for('static', filename=plots.correlation_heatmap) }}" alt="Correlation heatmap" />
+            <figcaption>Correlation Heatmap</figcaption>
+          </figure>
+          <figure class="plot-card">
+            <img src="{{ url_for('static', filename=plots.model_comparison) }}" alt="Model comparison chart" />
+            <figcaption>Model Comparison Chart</figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      window.samplePayload = {{ sample_payload | tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+  </body>
+</html>

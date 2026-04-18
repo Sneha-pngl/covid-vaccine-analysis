@@ -1,0 +1,17 @@
+{
+  "state": "Delhi",
+  "updated_on": "2021-08-31",
+  "sessions": 45470.0,
+  "sites": 597.0,
+  "first_dose_administered": 661459.0,
+  "second_dose_administered": 138818.0,
+  "total_doses_administered": 818202.0,
+  "covaxin_doses_administered": 11851.0,
+  "covishield_doses_administered": 756736.0,
+  "sputnik_v_doses_administered": 0.0,
+  "18_44_years_doses_administered": 3095970.0,
+  "45_60_years_doses_administered": 2695938.0,
+  "60_years_doses_administered": 1805696.5,
+  "total_vaccination": 800277.0,
+  "vaccination_ratio": 0.8245
+}
