@@ -48,14 +48,17 @@ def model_comparison():
 @app.route("/predict", methods=["POST"])
 def predict():
     payload = request.get_json(silent=True) or {}
+
+    print("INPUT:", payload)
+
     try:
         prediction = predict_total_vaccinations(payload)
+        return jsonify(prediction)
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
-    except Exception as exc:  # pragma: no cover - defensive API guard
-        return jsonify({"error": f"Prediction failed: {exc}"}), 500
-
-    return jsonify(prediction)
+    except Exception as exc:
+        print("PREDICTION_ERROR:", exc)
+        return jsonify({"error": "Prediction request failed."}), 500
 
 
 @app.route("/health", methods=["GET"])

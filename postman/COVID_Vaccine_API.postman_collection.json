@@ -32,7 +32,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"state\": \"Delhi\",\n  \"updated_on\": \"2021-08-31\",\n  \"sessions\": 45470.0,\n  \"sites\": 597.0,\n  \"first_dose_administered\": 661459.0,\n  \"second_dose_administered\": 138818.0,\n  \"total_doses_administered\": 818202.0,\n  \"covaxin_doses_administered\": 11851.0,\n  \"covishield_doses_administered\": 756736.0,\n  \"sputnik_v_doses_administered\": 0.0,\n  \"18_44_years_doses_administered\": 3095970.0,\n  \"45_60_years_doses_administered\": 2695938.0,\n  \"60_years_doses_administered\": 1805696.5,\n  \"total_vaccination\": 800277.0,\n  \"vaccination_ratio\": 0.8245\n}"
+          "raw": "{\n  \"state\": \"Delhi\",\n  \"updated_on\": \"2021-08-16\",\n  \"sessions\": 45470.0,\n  \"sites\": 597.0,\n  \"first_dose_administered\": 661459.0,\n  \"second_dose_administered\": 138818.0,\n  \"total_doses_administered\": 818202.0,\n  \"covaxin_doses_administered\": 11851.0,\n  \"covishield_doses_administered\": 756736.0,\n  \"sputnik_v_doses_administered\": 0.0,\n  \"18_44_years_doses_administered\": 3095970.0,\n  \"45_60_years_doses_administered\": 2695938.0,\n  \"60_years_doses_administered\": 1805696.5,\n  \"total_vaccination\": 800277.0,\n  \"vaccination_ratio\": 0.4917\n}"
         },
         "url": {
           "raw": "http://127.0.0.1:5000/predict",

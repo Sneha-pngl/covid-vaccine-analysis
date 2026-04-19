@@ -175,6 +175,7 @@ The frontend provides:
 
 - prediction form
 - result panel
+- project requirement coverage section
 - dataset summary cards
 - model comparison table
 - graph gallery
@@ -233,13 +234,13 @@ http://127.0.0.1:5000/
 3. Set the build command to:
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt && python -m src.train_pipeline
 ```
 
 4. Set the start command to:
 
 ```bash
-python -m src.train_pipeline && gunicorn app:app
+gunicorn app:app
 ```
 
 5. Deploy and test `/stats` and `/predict`.
@@ -250,7 +251,7 @@ python -m src.train_pipeline && gunicorn app:app
 3. Use this start command:
 
 ```bash
-python -m src.train_pipeline && gunicorn app:app
+gunicorn app:app
 ```
 
 4. Add the dataset file in the repo so the training pipeline can run during deploy.

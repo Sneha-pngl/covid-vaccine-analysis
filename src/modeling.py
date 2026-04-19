@@ -192,58 +192,72 @@ def load_best_model() -> Pipeline:
 
 
 def build_prediction_input(payload: Dict[str, object], metadata: Dict[str, object]) -> pd.DataFrame:
+    ordered_columns = metadata["feature_columns"]
+    alias_map = {
+        "first_dose_administered": ["first_dose_administered", "male"],
+        "second_dose_administered": ["second_dose_administered", "female"],
+    }
+
     feature_row = {}
-    date_text = payload.get("updated_on")
-    if date_text:
-        date_value = pd.to_datetime(date_text, errors="coerce")
-        if pd.isna(date_value):
-            raise ValueError("Invalid 'updated_on' value. Use YYYY-MM-DD format.")
-        start_date = pd.to_datetime(metadata["training_start_date"])
-        feature_row["days_since_start"] = max(int((date_value - start_date).days), 0)
-    else:
-        feature_row["days_since_start"] = float(
-            payload.get(
-                "days_since_start",
-                metadata["feature_defaults"].get("days_since_start", 0),
-            )
+    missing_columns = []
+
+    for column in ordered_columns:
+        candidate_keys = alias_map.get(column, [column])
+        raw_value = next(
+            (payload[key] for key in candidate_keys if key in payload and payload[key] not in (None, "")),
+            None,
         )
 
-    for column in metadata["categorical_features"]:
-        feature_row[column] = str(payload.get(column, metadata["feature_defaults"][column]))
-
-    for column in metadata["numeric_features"]:
-        if column == "days_since_start":
+        if raw_value is None:
+            missing_columns.append(column)
             continue
-        feature_row[column] = float(
-            payload.get(column, metadata["feature_defaults"].get(column, 0))
+
+        try:
+            feature_row[column] = float(raw_value)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"Invalid value for '{column}': {raw_value!r}") from exc
+
+    if missing_columns:
+        raise ValueError(
+            "Missing required prediction inputs: "
+            + ", ".join(missing_columns)
         )
 
-    ordered_columns = metadata["categorical_features"] + metadata["numeric_features"]
     return pd.DataFrame([feature_row], columns=ordered_columns)
 
 
-def build_sample_payload(metadata: Dict[str, object]) -> Dict[str, object]:
+def build_sample_payload(
+    metadata: Dict[str, object],
+    sample_record: Dict[str, object] | None = None,
+) -> Dict[str, object]:
     defaults = metadata["feature_defaults"]
+    sample_record = sample_record or {}
+
+    def sample_value(column: str, fallback: float = 0) -> float:
+        if column in sample_record:
+            return float(sample_record[column])
+        return float(defaults.get(column, fallback))
+
     return {
-        "state": defaults.get("state", "Maharashtra"),
-        "updated_on": "2021-08-31",
-        "sessions": round(defaults.get("sessions", 0), 2),
-        "sites": round(defaults.get("sites", 0), 2),
-        "first_dose_administered": round(defaults.get("first_dose_administered", 0), 2),
-        "second_dose_administered": round(defaults.get("second_dose_administered", 0), 2),
-        "total_doses_administered": round(defaults.get("total_doses_administered", 0), 2),
-        "covaxin_doses_administered": round(defaults.get("covaxin_doses_administered", 0), 2),
-        "covishield_doses_administered": round(defaults.get("covishield_doses_administered", 0), 2),
-        "sputnik_v_doses_administered": round(defaults.get("sputnik_v_doses_administered", 0), 2),
+        "state": sample_record.get("state", defaults.get("state", "Maharashtra")),
+        "updated_on": sample_record.get("updated_on", "2021-08-31"),
+        "sessions": round(sample_value("sessions"), 2),
+        "sites": round(sample_value("sites"), 2),
+        "first_dose_administered": round(sample_value("first_dose_administered"), 2),
+        "second_dose_administered": round(sample_value("second_dose_administered"), 2),
+        "total_doses_administered": round(sample_value("total_doses_administered"), 2),
+        "covaxin_doses_administered": round(sample_value("covaxin_doses_administered"), 2),
+        "covishield_doses_administered": round(sample_value("covishield_doses_administered"), 2),
+        "sputnik_v_doses_administered": round(sample_value("sputnik_v_doses_administered"), 2),
         "18_44_years_doses_administered": round(
-            defaults.get("18_44_years_doses_administered", 0), 2
+            sample_value("18_44_years_doses_administered"), 2
         ),
         "45_60_years_doses_administered": round(
-            defaults.get("45_60_years_doses_administered", 0), 2
+            sample_value("45_60_years_doses_administered"), 2
         ),
         "60_years_doses_administered": round(
-            defaults.get("60_years_doses_administered", 0), 2
+            sample_value("60_years_doses_administered"), 2
         ),
-        "total_vaccination": round(defaults.get("total_vaccination", 0), 2),
-        "vaccination_ratio": round(defaults.get("vaccination_ratio", 0), 4),
+        "total_vaccination": round(sample_value("total_vaccination"), 2),
+        "vaccination_ratio": round(sample_value("vaccination_ratio"), 4),
     }

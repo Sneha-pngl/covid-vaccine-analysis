@@ -3,22 +3,24 @@ const resultBox = document.getElementById("prediction-result");
 
 function toPayload(formElement) {
   const formData = new FormData(formElement);
-  const payload = {};
 
-  for (const [key, value] of formData.entries()) {
-    if (value === "") {
-      continue;
-    }
-
-    if (key === "state" || key === "updated_on") {
-      payload[key] = value;
-      continue;
-    }
-
-    payload[key] = Number(value);
-  }
-
-  return payload;
+  return {
+    state: formData.get("state"),
+    updated_on: formData.get("updated_on"),
+    sessions: Number(formData.get("sessions") || 0),
+    sites: Number(formData.get("sites") || 0),
+    first_dose_administered: Number(formData.get("first_dose_administered") || 0),
+    second_dose_administered: Number(formData.get("second_dose_administered") || 0),
+    total_doses_administered: Number(formData.get("total_doses_administered") || 0),
+    covaxin_doses_administered: Number(formData.get("covaxin_doses_administered") || 0),
+    covishield_doses_administered: Number(formData.get("covishield_doses_administered") || 0),
+    sputnik_v_doses_administered: Number(formData.get("sputnik_v_doses_administered") || 0),
+    "18_44_years_doses_administered": Number(formData.get("18_44_years_doses_administered") || 0),
+    "45_60_years_doses_administered": Number(formData.get("45_60_years_doses_administered") || 0),
+    "60_years_doses_administered": Number(formData.get("60_years_doses_administered") || 0),
+    total_vaccination: Number(formData.get("total_vaccination") || 0),
+    vaccination_ratio: Number(formData.get("vaccination_ratio") || 0)
+  };
 }
 
 async function submitPrediction(event) {

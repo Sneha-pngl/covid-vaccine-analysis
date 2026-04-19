@@ -31,22 +31,10 @@ PLOT_FILENAMES = {
 }
 
 TARGET_COLUMN = "total_individuals_vaccinated"
-CATEGORICAL_FEATURES = ["state"]
+CATEGORICAL_FEATURES = []
 NUMERIC_FEATURES = [
-    "days_since_start",
-    "sessions",
-    "sites",
     "first_dose_administered",
     "second_dose_administered",
-    "total_doses_administered",
-    "covaxin_doses_administered",
-    "covishield_doses_administered",
-    "sputnik_v_doses_administered",
-    "18_44_years_doses_administered",
-    "45_60_years_doses_administered",
-    "60_years_doses_administered",
-    "total_vaccination",
-    "vaccination_ratio",
 ]
 
 MANDATORY_ANALYTICS_KEYS = [

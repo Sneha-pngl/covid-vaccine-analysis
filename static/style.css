@@ -203,6 +203,122 @@ figcaption {
   line-height: 1.8;
 }
 
+.requirements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.requirements-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(240px, 0.7fr);
+  gap: 18px;
+  align-items: stretch;
+  margin-bottom: 20px;
+}
+
+.requirements-copy {
+  margin-bottom: 0;
+}
+
+.section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 91, 216, 0.08);
+  color: var(--primary-dark);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.requirements-status {
+  border-radius: 24px;
+  padding: 22px;
+  background:
+    radial-gradient(circle at top right, rgba(56, 189, 248, 0.22), transparent 32%),
+    linear-gradient(145deg, rgba(15, 91, 216, 0.1), rgba(15, 118, 110, 0.12));
+  border: 1px solid rgba(15, 91, 216, 0.14);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+.status-pill {
+  width: fit-content;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--primary-dark);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.requirements-status strong {
+  font-size: 1.55rem;
+  color: var(--primary-dark);
+}
+
+.requirements-status p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.requirement-card {
+  background:
+    radial-gradient(circle at top right, rgba(56, 189, 248, 0.16), transparent 28%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(239, 246, 255, 0.9));
+  border: 1px solid rgba(18, 32, 51, 0.08);
+  border-radius: 22px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 12px 24px rgba(18, 32, 51, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.requirement-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 34px rgba(15, 91, 216, 0.12);
+  border-color: rgba(15, 91, 216, 0.2);
+}
+
+.requirement-badge {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.requirement-card strong {
+  color: var(--primary-dark);
+  font-size: 1.05rem;
+}
+
+.requirement-card span {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+@media (max-width: 860px) {
+  .requirements-hero {
+    grid-template-columns: 1fr;
+  }
+}
+
 .tables-two-up,
 .plot-grid {
   display: grid;

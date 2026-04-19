@@ -65,7 +65,10 @@ def build_project_artifacts(force: bool = False) -> Dict[str, object]:
         "model_comparison": comparison_df.to_dict(orient="records"),
     }
 
-    sample_payload = build_sample_payload(modeling_artifacts["metadata"])
+    sample_payload = build_sample_payload(
+        modeling_artifacts["metadata"],
+        _build_sample_source(processed_df),
+    )
     _write_json(POSTMAN_SAMPLE_PATH, sample_payload)
     _write_json(STATS_JSON_PATH, stats_payload)
     _write_postman_collection(sample_payload)
@@ -100,9 +103,21 @@ def load_project_artifacts() -> Dict[str, object]:
 
 
 def predict_total_vaccinations(payload: Dict[str, object]) -> Dict[str, object]:
+    expected_features = [
+        "first_dose_administered",
+        "second_dose_administered",
+    ]
     artifacts = load_project_artifacts()
+    metadata = artifacts["metadata"]
+
+    if metadata.get("feature_columns") != expected_features:
+        artifacts = build_project_artifacts(force=True)
+        metadata = artifacts["metadata"]
+
     model = load_best_model()
-    input_frame = build_prediction_input(payload, artifacts["metadata"])
+    input_frame = build_prediction_input(payload, metadata)
+    print("PREDICTION_PAYLOAD:", payload)
+    print("PREDICTION_INPUT_FRAME:", input_frame.to_dict(orient="records"))
     prediction = float(model.predict(input_frame)[0])
     prediction = max(round(prediction, 2), 0)
 
@@ -117,6 +132,12 @@ def _write_json(path, payload) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as json_file:
         json.dump(payload, json_file, indent=2)
+
+
+def _build_sample_source(dataframe):
+    sample_row = dataframe.sort_values("updated_on").iloc[-1].to_dict()
+    sample_row["updated_on"] = sample_row["updated_on"].strftime("%Y-%m-%d")
+    return sample_row
 
 
 def _write_postman_collection(sample_payload: Dict[str, object]) -> None:
